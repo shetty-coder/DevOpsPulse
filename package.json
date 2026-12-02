@@ -1,0 +1,25 @@
+{
+  "name": "devopspulse",
+  "version": "2.0.0",
+  "private": true,
+  "description": "DevOpsPulse — Real-Time CI/CD Intelligence & Deployment Monitoring Platform",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build": "npm --workspace=backend run build && npm --workspace=frontend run build",
+    "build:backend": "npm --workspace=backend run build",
+    "build:frontend": "npm --workspace=frontend run build",
+    "lint": "npm --workspace=backend run lint && npm --workspace=frontend run lint",
+    "test": "npm --workspace=backend run test && npm --workspace=frontend run test && node test.js",
+    "test:backend": "npm --workspace=backend run test",
+    "test:frontend": "npm --workspace=frontend run test",
+    "test:e2e": "npm --workspace=frontend run test:e2e",
+    "db:migrate": "npm --workspace=backend run db:migrate",
+    "db:generate": "npm --workspace=backend run db:generate"
+  }
+}

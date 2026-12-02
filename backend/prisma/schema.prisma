@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Repository {
+  id                 Int           @id @default(autoincrement())
+  owner              String
+  name               String
+  url                String
+  defaultBranch      String        @default("main")
+  description        String?
+  isPrivate          Boolean       @default(false)
+  connectionStatus   String        @default("connected") // connected | error | disconnected
+  lastError          String?
+  lastSyncedAt       DateTime?
+  rateLimitLimit     Int?
+  rateLimitRemaining Int?
+  rateLimitResetAt   DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  workflowRuns       WorkflowRun[]
+  deployments        Deployment[]
+
+  @@unique([owner, name])
+}
+
+model WorkflowRun {
+  id            Int        @id @default(autoincrement())
+  githubRunId   String     @unique
+  repositoryId  Int
+  repository    Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  name          String
+  workflowId    String?
+  runNumber     Int?
+  branch        String
+  commitSha     String
+  commitMessage String?
+  actor         String?
+  event         String?
+  status        String     // queued | in_progress | completed | waiting | requested | pending
+  conclusion    String?    // success | failure | cancelled | skipped | timed_out | neutral | action_required
+  htmlUrl       String
+  startedAt     DateTime?
+  completedAt   DateTime?
+  durationMs    Int?
+  jobsJson      String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([repositoryId, startedAt])
+}
+
+model Deployment {
+  id                 Int        @id @default(autoincrement())
+  githubDeploymentId String     @unique
+  repositoryId       Int
+  repository         Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  environment        String
+  version            String?
+  commitSha          String
+  workflowName       String?
+  url                String?
+  status             String     // success | failure | error | in_progress | queued | pending | inactive
+  description        String?
+  deployedAt         DateTime
+  createdAt          DateTime   @default(now())
+
+  @@index([repositoryId, deployedAt])
+}
+
+model MonitoringTarget {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  url       String
+  type      String   // backend | frontend | external
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MonitoringCheck {
+  id             Int      @id @default(autoincrement())
+  targetName     String
+  targetUrl      String
+  targetType     String
+  httpStatus     Int?
+  responseTimeMs Int
+  success        Boolean
+  errorDetails   String?
+  checkedAt      DateTime @default(now())
+
+  @@index([targetName, checkedAt])
+  @@index([checkedAt])
+}
+
+model SecurityScan {
+  id            Int      @id @default(autoincrement())
+  scanner       String   // npm-audit | trivy | gitleaks
+  target        String
+  scanTime      DateTime @default(now())
+  criticalCount Int      @default(0)
+  highCount     Int      @default(0)
+  mediumCount   Int      @default(0)
+  lowCount      Int      @default(0)
+  infoCount     Int      @default(0)
+  status        String   // pass | fail | not_executed | error
+  summary       String
+  findingsJson  String?
+  reportPath    String?
+
+  @@index([scanner, scanTime])
+}

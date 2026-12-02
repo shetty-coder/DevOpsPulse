@@ -2,10 +2,20 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug Backend (tsx)",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "src/index.ts"],
+      "cwd": "${workspaceFolder}/backend",
+      "console": "integratedTerminal"
+    },
+    {
       "type": "chrome",
       "request": "launch",
-      "name": "Open index.html in Chrome",
-      "file": "${workspaceFolder}/index.html"
+      "name": "Open DevOpsPulse Frontend (Vite)",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/frontend"
     }
   ]
 }

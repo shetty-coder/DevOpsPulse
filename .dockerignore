@@ -1,0 +1,13 @@
+node_modules
+*/node_modules
+dist
+*/dist
+coverage
+*/coverage
+.git
+.env
+*.db
+*.db-journal
+reports
+playwright-report
+test-results
